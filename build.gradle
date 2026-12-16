@@ -232,12 +232,14 @@ shadowJar {
 
     // The image is glibc Linux (x86_64 / aarch64): macOS, Windows, BSD, AIX, musl and exotic architectures can never be loaded.
     exclude "**/*.dylib", "**/*.jnilib", "**/*.dll"
-    exclude "META-INF/native/*osx*", "META-INF/native/*windows*", "META-INF/native/*linux_riscv*", "META-INF/native/*linux_ppc*", "META-INF/native/*linux_s390*"
+    exclude "META-INF/native/*osx*", "META-INF/native/*windows*", "META-INF/native/*riscv*", "META-INF/native/*linux_ppc*", "META-INF/native/*linux_s390*"
     exclude "darwin/**", "win/**", "freebsd/**", "aix/**", "linux/ppc64/**", "linux/ppc64le/**", "linux/riscv64/**", "linux/i386/**", "linux/loongarch64/**", "linux/s390x/**", "linux/mips64/**", "linux/arm/**"
+    // lz4-java keeps its natives under net/jpountz/util/linux/<arch>/
+    exclude "net/jpountz/util/linux/i386/**", "net/jpountz/util/linux/ppc64le/**", "net/jpountz/util/linux/riscv64/**", "net/jpountz/util/linux/s390x/**"
     exclude "org/xerial/snappy/native/Mac/**", "org/xerial/snappy/native/Windows/**", "org/xerial/snappy/native/FreeBSD/**", "org/xerial/snappy/native/AIX/**", "org/xerial/snappy/native/SunOS/**"
+    exclude "org/xerial/snappy/native/Linux/android-aarch64/**", "org/xerial/snappy/native/Linux/android-arm/**", "org/xerial/snappy/native/Linux/arm/**", "org/xerial/snappy/native/Linux/armv6/**", "org/xerial/snappy/native/Linux/armv7/**", "org/xerial/snappy/native/Linux/loongarch64/**", "org/xerial/snappy/native/Linux/ppc/**", "org/xerial/snappy/native/Linux/ppc64/**", "org/xerial/snappy/native/Linux/ppc64le/**", "org/xerial/snappy/native/Linux/riscv64/**", "org/xerial/snappy/native/Linux/s390x/**", "org/xerial/snappy/native/Linux/x86/**", "org/xerial/snappy/native/Linux/x86_64-musl/**"
     // netty QUIC (HTTP/3) is not used, netty falls back to the JDK transports when natives are missing
     exclude "META-INF/native/*quiche*"
-    exclude "org/xerial/snappy/native/Linux/android-aarch64/**", "org/xerial/snappy/native/Linux/android-arm/**", "org/xerial/snappy/native/Linux/arm/**", "org/xerial/snappy/native/Linux/armv6/**", "org/xerial/snappy/native/Linux/armv7/**", "org/xerial/snappy/native/Linux/loongarch64/**", "org/xerial/snappy/native/Linux/ppc/**", "org/xerial/snappy/native/Linux/ppc64/**", "org/xerial/snappy/native/Linux/ppc64le/**", "org/xerial/snappy/native/Linux/riscv64/**", "org/xerial/snappy/native/Linux/s390x/**", "org/xerial/snappy/native/Linux/x86/**", "org/xerial/snappy/native/Linux/x86_64-musl/**"
 }
 
 /**********************************************************************************************************************\

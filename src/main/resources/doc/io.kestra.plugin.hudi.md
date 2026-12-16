@@ -14,6 +14,8 @@ Every task and the trigger take the same connection properties:
 
 Only the file systems present on the plugin classpath can be used. HDFS paths and local paths work out of the box; `s3a://`, `gs://` and `abfs://` paths only work when the matching Hadoop connector (`hadoop-aws`, `gcs-connector`, `hadoop-azure`) is added to the worker classpath, it is not bundled.
 
+Only Parquet base files are supported: a table created outside Kestra with another base file format (for example Lance) fails to load, because the Lance libraries are not bundled.
+
 A local table lives and dies with the working directory of the task. To use one table from several tasks, wrap them in `io.kestra.plugin.core.flow.WorkingDirectory` so they share the directory.
 
 ## Tasks
