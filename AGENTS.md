@@ -15,7 +15,7 @@
 
 ### Architecture
 
-Single-module Kestra plugin using `hudi-java-client` 1.2.0 and Hadoop 3.4.3 (runs on Java 21 and 25):
+Single-module Kestra plugin using `hudi-java-client` 1.2.1 and Hadoop 3.5.0 (runs on Java 21 and 25):
 
 - `io.kestra.plugin.hudi`
 

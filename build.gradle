@@ -55,11 +55,23 @@ dependencies {
     // SEC-0300: rocksdbjni (GPL-2.0 / Apache-2.0 dual license) is only used by Hudi when RocksDB is explicitly selected
     // (hoodie.common.spillable.diskmap.type=ROCKS_DB or hoodie.filesystem.view.storage.type=EMBEDDED_KV_STORE).
     // Defaults are BITCASK and MEMORY, so it is excluded.
+    // Lance (lance-core, arrow-dataset JNI, ~400 MB of natives) is pulled by hudi-hadoop-common but only loaded when the
+    // base file format is LANCE. The plugin never sets it, so tables are always Parquet.
     implementation("org.apache.hudi:hudi-java-client:1.2.1") {
         exclude group: "org.rocksdb", module: "rocksdbjni"
+        exclude group: "org.lance"
+        exclude group: "org.apache.arrow", module: "arrow-dataset"
+        exclude group: "org.apache.arrow", module: "arrow-c-data"
     }
     implementation "org.apache.hadoop:hadoop-common:3.5.0"
-    implementation "org.apache.hadoop:hadoop-client:3.5.0"
+    // YARN and MapReduce job submission is never used. mapreduce-client-core stays: Hudi loads its input format classes (FileInputFormat).
+    implementation("org.apache.hadoop:hadoop-client:3.5.0") {
+        exclude group: "org.apache.hadoop", module: "hadoop-yarn-api"
+        exclude group: "org.apache.hadoop", module: "hadoop-yarn-client"
+        exclude group: "org.apache.hadoop", module: "hadoop-yarn-common"
+        exclude group: "org.apache.hadoop", module: "hadoop-mapreduce-client-jobclient"
+        exclude group: "org.apache.hadoop", module: "hadoop-mapreduce-client-common"
+    }
     implementation "com.esotericsoftware:kryo:5.7.1"
     implementation "org.apache.avro:avro:$avroVersion"
     implementation "org.apache.parquet:parquet-avro:1.18.2"
@@ -217,6 +229,17 @@ shadowJar {
     archiveClassifier.set(null)
     mergeServiceFiles()
     zip64 = true
+
+    // The image is glibc Linux (x86_64 / aarch64): macOS, Windows, BSD, AIX, musl and exotic architectures can never be loaded.
+    exclude "**/*.dylib", "**/*.jnilib", "**/*.dll"
+    exclude "META-INF/native/*osx*", "META-INF/native/*windows*", "META-INF/native/*riscv*", "META-INF/native/*linux_ppc*", "META-INF/native/*linux_s390*"
+    exclude "darwin/**", "win/**", "freebsd/**", "aix/**", "linux/ppc64/**", "linux/ppc64le/**", "linux/riscv64/**", "linux/i386/**", "linux/loongarch64/**", "linux/s390x/**", "linux/mips64/**", "linux/arm/**"
+    // lz4-java keeps its natives under net/jpountz/util/linux/<arch>/
+    exclude "net/jpountz/util/linux/i386/**", "net/jpountz/util/linux/ppc64le/**", "net/jpountz/util/linux/riscv64/**", "net/jpountz/util/linux/s390x/**"
+    exclude "org/xerial/snappy/native/Mac/**", "org/xerial/snappy/native/Windows/**", "org/xerial/snappy/native/FreeBSD/**", "org/xerial/snappy/native/AIX/**", "org/xerial/snappy/native/SunOS/**"
+    exclude "org/xerial/snappy/native/Linux/android-aarch64/**", "org/xerial/snappy/native/Linux/android-arm/**", "org/xerial/snappy/native/Linux/arm/**", "org/xerial/snappy/native/Linux/armv6/**", "org/xerial/snappy/native/Linux/armv7/**", "org/xerial/snappy/native/Linux/loongarch64/**", "org/xerial/snappy/native/Linux/ppc/**", "org/xerial/snappy/native/Linux/ppc64/**", "org/xerial/snappy/native/Linux/ppc64le/**", "org/xerial/snappy/native/Linux/riscv64/**", "org/xerial/snappy/native/Linux/s390x/**", "org/xerial/snappy/native/Linux/x86/**", "org/xerial/snappy/native/Linux/x86_64-musl/**"
+    // netty QUIC (HTTP/3) is not used, netty falls back to the JDK transports when natives are missing
+    exclude "META-INF/native/*quiche*"
 }
 
 /**********************************************************************************************************************\
